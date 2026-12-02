@@ -523,15 +523,6 @@
     color:var(--gold);
   }
   .precio-mayor:empty{display:none;}
-  /* El segundo renglon va mas apagado: es la letra chica de la misma regla.
-     La ficha de pantalla ancha copia este mismo HTML, asi que la regla tiene
-     que nombrar las dos: si no, alla el renglon se pega al de arriba. */
-  .precio-mayor span,
-  .ficha__mayor span{
-    display:block;margin-top:1px;
-    font-size:10px;font-weight:600;letter-spacing:.02em;
-    color:var(--text-dim);text-transform:none;
-  }
   .girar{
     margin-top:12px;
     font-family:'Poppins',sans-serif;
@@ -1384,8 +1375,15 @@
             <div class="etiqueta">Económico</div>
             <h2 class="nombre">Mega</h2>
             <p class="desc">Porción individual. Rinde para el antojo.</p>
-            <div class="precio">$1.800 <span class="unidad">c/u</span></div>
-            <p class="precio-mayor" data-desde="11" data-precio="1700"></p>
+            <div class="precio">$2.200 <span class="unidad">c/u</span></div>
+            <!-- La Mega no lleva escala propia y es a proposito. El dueno la
+                 dejo en $2.200 para todo el que pida por el catalogo, lleve
+                 una o lleve cien, y sin que las docenas con descuento del
+                 resto del pedido se la bajen. Al no haber .precio-mayor,
+                 precioDe() devuelve p.precio siempre (no hay mayorDesde) y la
+                 tabla de "Precio por cantidad" le ensena un solo escalon.
+                 Si algun dia vuelve a tener descuento por cantidad, se
+                 devuelve el <p class="precio-mayor"> con sus data-. -->
           </div>
         </div>
       </article>
@@ -1428,9 +1426,9 @@
   <h2 id="titulo-mayoreo">Precio por cantidad</h2>
   <!-- lo llena el JS con el nombre del paquete que este en el centro -->
   <span class="mayoreo__de" id="mayoreo-de"></span>
-  <p class="mayoreo__nota">Aplica a los sabores marcados <b>docena</b>. Entre más docenas lleve, menos paga por cada una.
-    Las que se venden por unidad tienen su propia escala, anotada en cada tarjeta, y en cuanto el pedido
-    pasa de <b>10 docenas</b> bajan solas a ese precio, lleve las que lleve.</p>
+  <p class="mayoreo__nota">Aplica solo a los sabores marcados <b>docena</b>. Entre más docenas lleve, menos paga por cada una.
+    Las que se venden por unidad no entran en esta escala: algunas traen la suya propia, anotada en esa tarjeta,
+    y ahí cuenta solo lo que lleve de ese producto.</p>
   <dl class="escalas">
     <div class="escala">
       <dt>1 a 10 docenas</dt>
@@ -1560,8 +1558,7 @@
     var unidadEl = el.parentNode.querySelector('.precio .unidad');
     var unidad = unidadEl ? unidadEl.textContent.trim() : 'c/u';
     el.innerHTML = 'Desde ' + desde + ': <b>$' + precio.toLocaleString('es-CO') +
-                   '</b> ' + unidad +
-                   '<span>o con las docenas en descuento</span>';
+                   '</b> ' + unidad;
   });
 })();
 
@@ -1723,8 +1720,7 @@
       caja('1 a ' + (desde - 1) + ' unidades', enPesos(base)) +
       caja(desde + ' unidades o más', enPesos(mayor), true);
     notaEl.innerHTML =
-      'Se vende por unidad. Aquí cuenta solo lo que lleve de este, no el pedido entero. ' +
-      'También baja a <b>' + enPesos(mayor) + '</b> si el pedido ya trae las docenas con descuento.';
+      'Se vende por unidad. Aquí cuenta solo lo que lleve de este, no el pedido entero.';
   }
 
   /* La ficha copia lo que ya está escrito en la tarjeta activa: los datos
@@ -2157,25 +2153,21 @@
     return ESCALA[ESCALA.length - 1].precio;
   }
 
-  /* El precio de docena sin descuento, o sea el escalon de arriba de la
-     tabla. Sale de ESCALA para no dejar el numero escrito dos veces. */
-  var DOCENA_LLENA = ESCALA[ESCALA.length - 1].precio;
-
   /* Lo que cuesta una unidad de este producto con el pedido como esta ahora.
 
-     Las que van por unidad tienen dos maneras de llegar a su precio de
-     descuento, y basta con una:
+     La escala de docenas se queda en las docenas y no arrastra a las que van
+     por unidad. Un tiempo si las arrastro: 11 docenas bajaban tambien el
+     Fosforito suelto, aunque fuera uno solo. El dueno lo quito, y por eso ya
+     no esta: una bolsa suelta se cobra por lo que se lleve de ESA bolsa y de
+     nada mas, aunque el resto del pedido vaya al por mayor.
 
-       1. llevar 11 o mas de ese mismo producto, o
-       2. que el pedido ya traiga las docenas con descuento.
-
-     La segunda es la que pidio el dueno: quien ya esta comprando al por mayor
-     no tiene por que pagar el precio de tienda por dos Megatones sueltos. */
+     Asi que a una de unidad solo la baja su propia cantidad: 11 o mas de ese
+     mismo producto. Las que no traen escala propia, como la Mega, van siempre
+     al mismo precio. */
   function precioDe(p, precioDoc){
     if (p.porDocena) return precioDoc;
     if (!p.mayorDesde) return p.precio;                 // sin escala propia
     if (p.cantidad >= p.mayorDesde) return p.mayor;     // por cantidad propia
-    if (precioDoc < DOCENA_LLENA) return p.mayor;       // arrastrado por las docenas
     return p.precio;
   }
 
