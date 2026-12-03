@@ -538,16 +538,22 @@
       inset 0 -2px 7px rgba(150,80,10,.2);
   }
   /* El filo: un anillo de 1.6px recortado con dos mascaras, la de fuera menos
-     la de dentro. Sin el recorte el conico pintaria la pastilla entera. */
+     la de dentro. Sin el recorte el conico pintaria la pastilla entera.
+
+     El conico se queda dentro del dorado, del crema casi blanco al tostado
+     oscuro: lo que hace que un anillo lea como metal no es el arco iris sino
+     el contraste entre lo claro y lo oscuro dando vueltas. Van dos puntos de
+     luz y dos de sombra repartidos, para que al girar la luz parezca correr
+     por el filo y no titilar. */
   .precio::before,
   .ficha__precio::before{
     content:'';
     position:absolute;inset:0;
     border-radius:inherit;padding:1.6px;
     background:conic-gradient(from var(--filo),
-      #fff6dc 0deg,#ffb86b 38deg,#ff7ac8 82deg,#b79bff 124deg,
-      #9bd4ff 166deg,#b9ffd8 206deg,#ffe79a 250deg,#ff9a5c 298deg,
-      #ff7ac8 332deg,#fff6dc 360deg);
+      #fff8e4 0deg,#ffd27a 34deg,#f4b13d 70deg,#a86f1d 106deg,
+      #8a5a17 138deg,#c9881f 174deg,#ffe3a1 206deg,#fffaf0 236deg,
+      #ffcb66 272deg,#b4771e 306deg,#8a5a17 334deg,#fff8e4 360deg);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;
             mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
