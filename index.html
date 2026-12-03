@@ -473,6 +473,12 @@
     background:none;color:var(--text-dim);
     border:1px solid var(--line);box-shadow:none;
   }
+  /* el sabor apagado pierde tambien el filo y el destello: un precio que
+     refracta luz no se lee como "esto se acabo" */
+  .item.agotado .precio::before,
+  .item.agotado .precio::after,
+  .ficha.agotado .ficha__precio::before,
+  .ficha.agotado .ficha__precio::after{display:none;}
   /* El sello va aparte de la etiqueta y no encima: Fosforito dice "140 g",
      Mega dice "Economico" y eso lo necesita el cliente para saber que esta
      comprando. Si el sabor se acaba, los dos recados caben al lado. */
@@ -497,14 +503,89 @@
     line-height:1.1;
     margin:-.14em 0 0;padding-top:.14em;
   }
-  .precio{
+  /* --- el precio, refractado --------------------------------------------
+     La pastilla dorada se queda, que es la marca y lo que deja leer el texto
+     oscuro, pero el filo se vuelve iridiscente y la sombra se abre en tres
+     colores, como la luz que cruza un vidrio.
+
+     Todo el adorno vive en ::before y ::after, sin un solo nodo extra: la
+     ficha lateral copia el innerHTML del precio de la tarjeta (ver
+     llenarFicha), y cualquier <span> de decoracion se iria copiado con el.
+     Tomado del boton "Refract" de Wojciech Zielinski. */
+  @property --filo{
+    syntax:'<angle>';
+    initial-value:0deg;
+    inherits:false;
+  }
+  .precio,
+  .ficha__precio{
+    position:relative;
     display:inline-flex;align-items:baseline;gap:.4em;
-    margin-top:10px;
-    font-weight:700;font-size:14.5px;letter-spacing:.02em;
+    font-weight:700;letter-spacing:.02em;
     color:#1a1410;
-    background:linear-gradient(180deg,var(--gold-2),var(--gold));
-    padding:6px 18px;border-radius:999px;
-    box-shadow:0 6px 16px rgba(244,177,61,.3);
+    border-radius:999px;
+    background:
+      /* el lustre: una luz que cae sobre la mitad de arriba */
+      linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),
+      linear-gradient(166deg,var(--gold-2) 6%,var(--gold) 54%,#e39d22 100%);
+    box-shadow:
+      /* la dispersion: el mismo halo abierto en dorado, rosa y azul */
+      0 6px 16px rgba(244,177,61,.3),
+      0 12px 26px -6px rgba(255,122,200,.26),
+      0 15px 30px -10px rgba(120,200,255,.22),
+      /* el canto del vidrio: claro arriba, tostado abajo */
+      inset 0 1px 0 rgba(255,255,255,.62),
+      inset 0 -2px 7px rgba(150,80,10,.2);
+  }
+  /* El filo: un anillo de 1.6px recortado con dos mascaras, la de fuera menos
+     la de dentro. Sin el recorte el conico pintaria la pastilla entera. */
+  .precio::before,
+  .ficha__precio::before{
+    content:'';
+    position:absolute;inset:0;
+    border-radius:inherit;padding:1.6px;
+    background:conic-gradient(from var(--filo),
+      #fff6dc 0deg,#ffb86b 38deg,#ff7ac8 82deg,#b79bff 124deg,
+      #9bd4ff 166deg,#b9ffd8 206deg,#ffe79a 250deg,#ff9a5c 298deg,
+      #ff7ac8 332deg,#fff6dc 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+            mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude;
+    pointer-events:none;
+  }
+  /* El destello que cruza la pastilla, en su propia capa para que el viaje no
+     obligue a repintar tambien el conico del filo. Viaja con
+     background-position y no con transform porque el ::after no recorta lo que
+     se le sale: moviendo la caja el brillo se veria fuera de la pastilla. */
+  .precio::after,
+  .ficha__precio::after{
+    content:'';
+    position:absolute;inset:0;
+    border-radius:inherit;
+    background:linear-gradient(100deg,
+      rgba(255,255,255,0) 41%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 59%);
+    background-size:260% 100%;background-repeat:no-repeat;
+    background-position:150% 0;
+    pointer-events:none;
+  }
+  /* El movimiento solo donde se ve: el sabor activo y la ficha. Los otros
+     catorce precios estan en opacity:0 y no hay por que animarlos. */
+  .item.activo .precio::before,
+  .ficha__precio::before{animation:filoGira 9s linear infinite;}
+  .item.activo .precio::after,
+  .ficha__precio::after{animation:destelloPrecio 9s linear infinite;}
+  @keyframes filoGira{ to{ --filo:360deg; } }
+  /* El brillo cruza en el primer tercio del ciclo y el resto lo pasa fuera de
+     la pastilla: asi es un destello cada tanto y no un vaiven continuo. */
+  @keyframes destelloPrecio{
+    0%      {background-position:150% 0;}
+    34%,100%{background-position:-55% 0;}
+  }
+  .precio{
+    margin-top:10px;
+    font-size:14.5px;
+    padding:6px 18px;
   }
   /* La mayoría se vende por docena, no por bolsa. Sin decirlo el cliente
      entiende que una bolsa cuesta $10.000 y el precio parece disparatado. */
@@ -575,14 +656,12 @@
     color:var(--text-dim);
     margin:16px 0 0;
   }
+  /* el aspecto lo pone el bloque compartido con el .precio de la tarjeta;
+     aqui solo cambia el tamano, que en la ficha la pastilla es mas grande */
   .ficha__precio{
-    display:inline-flex;align-items:baseline;gap:.4em;
     margin-top:22px;
-    font-weight:700;font-size:15px;letter-spacing:.02em;
-    color:#1a1410;
-    background:linear-gradient(180deg,var(--gold-2),var(--gold));
-    padding:8px 20px;border-radius:999px;
-    box-shadow:0 6px 16px rgba(244,177,61,.3);
+    font-size:15px;
+    padding:8px 20px;
   }
   .ficha__precio .unidad{
     font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
